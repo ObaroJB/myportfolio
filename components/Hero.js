@@ -27,6 +27,29 @@ export default function Hero({ onStartProject }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Forces the video to actually autoplay on every device. React's `muted`
+  // JSX attribute doesn't always reach the DOM in time for mobile browsers
+  // to allow autoplay — setting it directly on the element, then calling
+  // .play() ourselves (with a retry on first tap if a device still blocks
+  // it), removes the "tap to play" button you were seeing.
+  function bindAutoplayVideo(el) {
+    if (!el) return;
+    el.muted = true;
+    el.defaultMuted = true;
+    el.playsInline = true;
+
+    const tryPlay = () => el.play().catch(() => {});
+    tryPlay();
+
+    const retryOnInteraction = () => {
+      tryPlay();
+      document.removeEventListener("touchstart", retryOnInteraction);
+      document.removeEventListener("click", retryOnInteraction);
+    };
+    document.addEventListener("touchstart", retryOnInteraction, { once: true });
+    document.addEventListener("click", retryOnInteraction, { once: true });
+  }
+
   return (
     <section id="home" className="hero">
       {/* Background */}
@@ -34,7 +57,19 @@ export default function Hero({ onStartProject }) {
         {SLIDES.map((s, i) => (
           <div key={i} className={`hero-slide ${i === active ? "is-active" : ""}`}>
             {s.video ? (
-              <video src={s.video} autoPlay loop muted playsInline className="hero-media" />
+              <video
+                ref={bindAutoplayVideo}
+                src={s.video}
+                autoPlay
+                loop
+                muted
+                playsInline
+                webkit-playsinline="true"
+                preload="auto"
+                disablePictureInPicture
+                disableRemotePlayback
+                className="hero-media"
+              />
             ) : (
               <img src={s.src} alt="" className="hero-media" />
             )}
