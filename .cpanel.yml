@@ -1,0 +1,5 @@
+---
+deployment:
+  tasks:
+    - /bin/mkdir -p /home/obarooma/repositories/ObaroOmadhebor/tmp
+    - /bin/touch /home/obarooma/repositories/ObaroOmadhebor/tmp/restart.txt
